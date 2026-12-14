@@ -9,52 +9,66 @@ void main() {
   runApp(const MaintenanceDeskApp());
 }
 
-class MaintenanceDeskApp extends StatelessWidget {
+class MaintenanceDeskApp extends StatefulWidget {
   const MaintenanceDeskApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final lightScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF22252A),
-      brightness: Brightness.light,
-    );
-    final darkScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF22252A),
-      brightness: Brightness.dark,
-    );
+  State<MaintenanceDeskApp> createState() => _MaintenanceDeskAppState();
+}
 
+class _MaintenanceDeskAppState extends State<MaintenanceDeskApp> {
+  // E9: Dark mode state held at the root so all 4 screens update together
+  bool _isDarkMode = false;
+
+  void _toggleDarkMode(bool value) {
+    setState(() => _isDarkMode = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Maintenance Desk',
       debugShowCheckedModeBanner: false,
-      // Extension E9 (Dark Mode): swap themeMode with a state toggle
-      themeMode: ThemeMode.light,
+      themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: lightScheme,
-        scaffoldBackgroundColor: lightScheme.surface,
-        appBarTheme: AppBarTheme(
-          backgroundColor: lightScheme.surface,
-          foregroundColor: lightScheme.onSurface,
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: const Color(0xFFFAFAFA),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF22252A),
+          brightness: Brightness.light,
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black87,
           elevation: 0,
         ),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
-        colorScheme: darkScheme,
-        scaffoldBackgroundColor: darkScheme.surface,
-        appBarTheme: AppBarTheme(
-          backgroundColor: darkScheme.surface,
-          foregroundColor: darkScheme.onSurface,
-          elevation: 0,
+        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF90CAF9),
+          brightness: Brightness.dark,
         ),
       ),
-      home: const MainShell(),
+      home: MainShell(
+        isDarkMode: _isDarkMode,
+        onToggleDarkMode: _toggleDarkMode,
+      ),
     );
   }
 }
 
 class MainShell extends StatefulWidget {
-  const MainShell({super.key});
+  final bool isDarkMode;
+  final ValueChanged<bool> onToggleDarkMode;
+
+  const MainShell({
+    super.key,
+    required this.isDarkMode,
+    required this.onToggleDarkMode,
+  });
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -62,9 +76,6 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _currentTab = 0;
-
-  // Milestone 1: in-memory dummy data.
-  // Milestone 2 (Irfan): load/save this list using shared_preferences.
   final List<RepairReport> _reports = List.of(initialDummyReports);
 
   Future<void> _openAddReport() async {
@@ -73,10 +84,9 @@ class _MainShellState extends State<MainShell> {
       MaterialPageRoute(builder: (_) => const AddEditReportScreen()),
     );
 
-    if (!mounted || created == null) return;
-
-    setState(() => _reports.add(created));
-    // Milestone 2: await _storage.save(_reports);
+    if (created != null) {
+      setState(() => _reports.add(created));
+    }
   }
 
   void _openReportDetail(RepairReport report) {
@@ -99,39 +109,32 @@ class _MainShellState extends State<MainShell> {
         _reports[index] = updated;
       }
     });
-    // Milestone 2: _storage.save(_reports);
   }
 
   void _deleteReport(String id) {
     setState(() {
       _reports.removeWhere((r) => r.id == id);
     });
-    // Milestone 2: _storage.save(_reports);
   }
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     final screens = [
       ReportsListScreen(
         reports: _reports,
         onTapReport: _openReportDetail,
         onAddTap: _openAddReport,
       ),
-      const AboutScreen(),
+      AboutScreen(
+        isDarkMode: widget.isDarkMode,
+        onToggleDarkMode: widget.onToggleDarkMode,
+      ),
     ];
 
     return Scaffold(
-      body: IndexedStack(
-        index: _currentTab,
-        children: screens,
-      ),
+      body: screens[_currentTab],
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentTab,
-        selectedItemColor: colorScheme.primary,
-        unselectedItemColor: colorScheme.onSurfaceVariant,
-        backgroundColor: colorScheme.surface,
         onTap: (index) => setState(() => _currentTab = index),
         items: const [
           BottomNavigationBarItem(

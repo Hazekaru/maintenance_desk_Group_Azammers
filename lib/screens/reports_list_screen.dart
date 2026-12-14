@@ -88,12 +88,14 @@ class _ReportsListScreenState extends State<ReportsListScreen> {
                       label: Text(filter),
                       selected: isSelected,
                       showCheckmark: false,
-                      selectedColor: const Color(0xFF22252A),
-                      backgroundColor: Colors.white,
+                      selectedColor: Theme.of(context).colorScheme.primary,
+                      backgroundColor: Theme.of(context).colorScheme.surface,
                       labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : Colors.black87,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
+                      color: isSelected
+                      ? Theme.of(context).colorScheme.onPrimary
+                      : Theme.of(context).colorScheme.onSurface,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
@@ -153,9 +155,9 @@ class _ReportsListScreenState extends State<ReportsListScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFBDBDBD)),
+                          color: Theme.of(context).colorScheme.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                           ),
                           child: Row(
                             children: [
@@ -206,9 +208,9 @@ class _ReportsListScreenState extends State<ReportsListScreen> {
                                             ),
                                           ],
                                         ),
-                                        const Icon(
+                                          Icon(
                                           Icons.chevron_right,
-                                          color: Colors.black54,
+                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                                         ),
                                       ],
                                     ),

@@ -195,9 +195,9 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                       // Details Card
                       Container(
                         decoration: BoxDecoration(
-                          color: colorScheme.surfaceContainerLowest,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: colorScheme.outlineVariant),
+                        color: Theme.of(context).colorScheme.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                         ),
                         child: Column(
                           children: [
@@ -253,7 +253,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                 child: OutlinedButton(
                   onPressed: _confirmDelete,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: colorScheme.error,
+                    foregroundColor: Theme.of(context).colorScheme.onSurface,
                     side: BorderSide(color: colorScheme.error),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),

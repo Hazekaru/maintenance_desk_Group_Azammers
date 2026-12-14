@@ -2,7 +2,23 @@ import 'package:flutter/material.dart';
 import '../widgets/status_badge.dart';
 
 class AboutScreen extends StatelessWidget {
-  const AboutScreen({super.key});
+  final bool isDarkMode;
+  final ValueChanged<bool> onToggleDarkMode;
+
+  const AboutScreen({
+    super.key,
+    required this.isDarkMode,
+    required this.onToggleDarkMode,
+  });
+
+  BoxDecoration _cardDecoration(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return BoxDecoration(
+      color: colorScheme.surface,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: colorScheme.outlineVariant),
+    );
+  }
 
   Widget _buildStatusGuideRow(String status, String description) {
     return Padding(
@@ -20,7 +36,7 @@ class AboutScreen extends StatelessWidget {
           Expanded(
             child: Text(
               description,
-              style: const TextStyle(fontSize: 14, color: Colors.black87),
+              style: const TextStyle(fontSize: 14),
             ),
           ),
         ],
@@ -41,14 +57,10 @@ class AboutScreen extends StatelessWidget {
           // App Title Card
           Container(
             padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF9E9E9E)),
-            ),
+            decoration: _cardDecoration(context),
             child: const Column(
               children: [
-                Icon(Icons.build_outlined, size: 48, color: Colors.black87),
+                Icon(Icons.build_outlined, size: 48),
                 SizedBox(height: 12),
                 Text(
                   'Maintenance Desk',
@@ -58,9 +70,24 @@ class AboutScreen extends StatelessWidget {
                 Text(
                   'CSCI 4311 Mobile\nApplication Development',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 15, color: Colors.black87),
+                  style: TextStyle(fontSize: 15),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // E9: Dark Mode Toggle Card
+          Container(
+            decoration: _cardDecoration(context),
+            child: SwitchListTile(
+              secondary: Icon(
+                isDarkMode ? Icons.dark_mode : Icons.light_mode_outlined,
+              ),
+              title: const Text('Dark Mode'),
+              subtitle: Text(isDarkMode ? 'Dark theme enabled' : 'Light theme enabled'),
+              value: isDarkMode,
+              onChanged: onToggleDarkMode,
             ),
           ),
           const SizedBox(height: 14),
@@ -68,11 +95,7 @@ class AboutScreen extends StatelessWidget {
           // Description Card
           Container(
             padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF9E9E9E)),
-            ),
+            decoration: _cardDecoration(context),
             child: const Text(
               'Report broken fans, leaking taps, and dead lights and track repair status.',
               style: TextStyle(fontSize: 15, height: 1.4),
@@ -82,11 +105,7 @@ class AboutScreen extends StatelessWidget {
 
           // Version & Storage Card
           Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF9E9E9E)),
-            ),
+            decoration: _cardDecoration(context),
             child: const Column(
               children: [
                 ListTile(
@@ -112,11 +131,7 @@ class AboutScreen extends StatelessWidget {
           // Repair Status Guide Card
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF9E9E9E)),
-            ),
+            decoration: _cardDecoration(context),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
