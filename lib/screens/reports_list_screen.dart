@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/repair_report.dart';
 import '../widgets/status_badge.dart';
 
+enum _SortOption { newest, name }
+
 class ReportsListScreen extends StatefulWidget {
   final List<RepairReport> reports;
   final ValueChanged<RepairReport> onTapReport;
@@ -21,16 +23,22 @@ class ReportsListScreen extends StatefulWidget {
 class _ReportsListScreenState extends State<ReportsListScreen> {
   String _searchQuery = '';
   String _selectedFilter = 'All';
+  _SortOption _sortOption = _SortOption.newest;
 
   static const List<String> _filters = ['All', 'Open', 'In progress', 'Done'];
 
+  String get _sortLabel =>
+      _sortOption == _SortOption.newest ? 'Newest' : 'Name';
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     // Live open count computed directly inside build()
     final int openCount =
         widget.reports.where((r) => r.status == 'Open').length;
 
-    // Filter by status chip + live search, then sort newest-first (yyyy-MM-dd)
+    // Filter by status chip + live search
     final List<RepairReport> filtered = widget.reports.where((report) {
       final matchesStatus =
           _selectedFilter == 'All' || report.status == _selectedFilter;
@@ -39,8 +47,19 @@ class _ReportsListScreenState extends State<ReportsListScreen> {
           report.item.toLowerCase().contains(q) ||
           report.room.toLowerCase().contains(q);
       return matchesStatus && matchesSearch;
-    }).toList()
-      ..sort((a, b) => b.reportedOn.compareTo(a.reportedOn));
+    }).toList();
+
+    // Sort filtered list by selected option (newest date or item name A–Z)
+    filtered.sort((a, b) {
+      if (_sortOption == _SortOption.name) {
+        final byName = a.item.toLowerCase().compareTo(b.item.toLowerCase());
+        return byName != 0 ? byName : b.reportedOn.compareTo(a.reportedOn);
+      }
+      final byDate = b.reportedOn.compareTo(a.reportedOn);
+      return byDate != 0
+          ? byDate
+          : a.item.toLowerCase().compareTo(b.item.toLowerCase());
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -49,6 +68,71 @@ class _ReportsListScreenState extends State<ReportsListScreen> {
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
         surfaceTintColor: Colors.transparent,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: PopupMenuButton<_SortOption>(
+              tooltip: 'Sort reports',
+              initialValue: _sortOption,
+              onSelected: (option) {
+                setState(() => _sortOption = option);
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: _SortOption.newest,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.check,
+                        size: 18,
+                        color: _sortOption == _SortOption.newest
+                            ? colorScheme.primary
+                            : Colors.transparent,
+                      ),
+                      const SizedBox(width: 8),
+                      const Text('Newest first'),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: _SortOption.name,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.check,
+                        size: 18,
+                        color: _sortOption == _SortOption.name
+                            ? colorScheme.primary
+                            : Colors.transparent,
+                      ),
+                      const SizedBox(width: 8),
+                      const Text('Name (A–Z)'),
+                    ],
+                  ),
+                ),
+              ],
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.sort, size: 18),
+                    const SizedBox(width: 4),
+                    Text(
+                      _sortLabel,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const Icon(Icons.arrow_drop_down, size: 18),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -88,14 +172,14 @@ class _ReportsListScreenState extends State<ReportsListScreen> {
                       label: Text(filter),
                       selected: isSelected,
                       showCheckmark: false,
-                      selectedColor: Theme.of(context).colorScheme.primary,
-                      backgroundColor: Theme.of(context).colorScheme.surface,
+                      selectedColor: colorScheme.primary,
+                      backgroundColor: colorScheme.surface,
                       labelStyle: TextStyle(
-                      color: isSelected
-                      ? Theme.of(context).colorScheme.onPrimary
-                      : Theme.of(context).colorScheme.onSurface,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
+                        color: isSelected
+                            ? colorScheme.onPrimary
+                            : colorScheme.onSurface,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
@@ -155,9 +239,10 @@ class _ReportsListScreenState extends State<ReportsListScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                            color: colorScheme.surface,
+                            borderRadius: BorderRadius.circular(12),
+                            border:
+                                Border.all(color: colorScheme.outlineVariant),
                           ),
                           child: Row(
                             children: [
@@ -208,9 +293,9 @@ class _ReportsListScreenState extends State<ReportsListScreen> {
                                             ),
                                           ],
                                         ),
-                                          Icon(
+                                        Icon(
                                           Icons.chevron_right,
-                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                          color: colorScheme.onSurfaceVariant,
                                         ),
                                       ],
                                     ),
