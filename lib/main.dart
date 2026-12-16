@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'models/repair_report.dart';
 import 'screens/about_screen.dart';
 import 'screens/add_edit_report_screen.dart';
@@ -17,11 +19,28 @@ class MaintenanceDeskApp extends StatefulWidget {
 }
 
 class _MaintenanceDeskAppState extends State<MaintenanceDeskApp> {
+  static const String _darkModeKey = 'is_dark_mode';
+
   // E9: Dark mode state held at the root so all 4 screens update together
   bool _isDarkMode = false;
 
-  void _toggleDarkMode(bool value) {
+  @override
+  void initState() {
+    super.initState();
+    _loadThemePreference();
+  }
+
+  Future<void> _loadThemePreference() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedDarkMode = prefs.getBool(_darkModeKey) ?? false;
+    if (!mounted) return;
+    setState(() => _isDarkMode = savedDarkMode);
+  }
+
+  Future<void> _toggleDarkMode(bool value) async {
     setState(() => _isDarkMode = value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_darkModeKey, value);
   }
 
   @override
@@ -75,8 +94,59 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  static const String _reportsKey = 'maintenance_reports_v1';
+
   int _currentTab = 0;
-  final List<RepairReport> _reports = List.of(initialDummyReports);
+  List<RepairReport> _reports = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReports();
+  }
+
+  Future<void> _loadReports() async {
+    final prefs = await SharedPreferences.getInstance();
+    final rawJson = prefs.getString(_reportsKey);
+
+    List<RepairReport> loadedReports;
+    if (rawJson == null) {
+      // First launch: seed with the 5 Milestone 1 sample items and save
+      loadedReports = List.of(initialDummyReports);
+      await _writeReports(prefs, loadedReports);
+    } else {
+      try {
+        final decoded = jsonDecode(rawJson) as List<dynamic>;
+        loadedReports = decoded
+            .map((item) => RepairReport.fromJson(item as Map<String, dynamic>))
+            .toList();
+      } catch (_) {
+        // Fallback if stored JSON is corrupted
+        loadedReports = List.of(initialDummyReports);
+        await _writeReports(prefs, loadedReports);
+      }
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _reports = loadedReports;
+      _isLoading = false;
+    });
+  }
+
+  Future<void> _writeReports(
+    SharedPreferences prefs,
+    List<RepairReport> reports,
+  ) async {
+    final encoded = jsonEncode(reports.map((r) => r.toJson()).toList());
+    await prefs.setString(_reportsKey, encoded);
+  }
+
+  Future<void> _saveReports() async {
+    final prefs = await SharedPreferences.getInstance();
+    await _writeReports(prefs, _reports);
+  }
 
   Future<void> _openAddReport() async {
     final created = await Navigator.push<RepairReport>(
@@ -84,9 +154,10 @@ class _MainShellState extends State<MainShell> {
       MaterialPageRoute(builder: (_) => const AddEditReportScreen()),
     );
 
-    if (created != null) {
-      setState(() => _reports.add(created));
-    }
+    if (!mounted || created == null) return;
+
+    setState(() => _reports.add(created));
+    await _saveReports();
   }
 
   void _openReportDetail(RepairReport report) {
@@ -109,16 +180,24 @@ class _MainShellState extends State<MainShell> {
         _reports[index] = updated;
       }
     });
+    _saveReports();
   }
 
   void _deleteReport(String id) {
     setState(() {
       _reports.removeWhere((r) => r.id == id);
     });
+    _saveReports();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     final screens = [
       ReportsListScreen(
         reports: _reports,

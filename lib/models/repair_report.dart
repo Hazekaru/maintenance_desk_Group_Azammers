@@ -47,9 +47,32 @@ class RepairReport {
       contact: contact ?? this.contact,
     );
   }
+
+  // Convert model to JSON map for shared_preferences
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'item': item,
+      'room': room,
+      'reportedOn': reportedOn,
+      'status': status,
+      'contact': contact,
+    };
+  }
+
+  // Rebuild model from JSON map loaded from shared_preferences
+  factory RepairReport.fromJson(Map<String, dynamic> json) {
+    return RepairReport(
+      id: json['id'] as String? ?? '',
+      item: json['item'] as String? ?? '',
+      room: json['room'] as String? ?? '',
+      reportedOn: json['reportedOn'] as String? ?? '',
+      status: json['status'] as String? ?? 'Open',
+      contact: json['contact'] as String? ?? '',
+    );
+  }
 }
 
-/// Five Milestone 1 sample items from Topic 19 brief
 final List<RepairReport> initialDummyReports = [
   const RepairReport(
     id: '1',
@@ -70,7 +93,7 @@ final List<RepairReport> initialDummyReports = [
   const RepairReport(
     id: '3',
     item: 'Study table lamp',
-    room: 'Mahallah Umar 1-04',
+    room: 'Mahallah Faruq 1-04',
     reportedOn: '2026-11-20',
     status: 'Done',
     contact: '017-2201993',
@@ -78,7 +101,7 @@ final List<RepairReport> initialDummyReports = [
   const RepairReport(
     id: '4',
     item: 'Cupboard door hinge',
-    room: 'Mahallah Umar 2-08',
+    room: 'Mahallah Faruq 2-08',
     reportedOn: '2026-12-03',
     status: 'Open',
     contact: '019-3431122',
@@ -86,7 +109,7 @@ final List<RepairReport> initialDummyReports = [
   const RepairReport(
     id: '5',
     item: 'Corridor light, block B',
-    room: 'Mahallah Ali common',
+    room: 'Mahallah Uthman common',
     reportedOn: '2026-11-25',
     status: 'In progress',
     contact: '',
